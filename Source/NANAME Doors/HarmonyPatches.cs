@@ -53,7 +53,7 @@ public static class Patch_Map_FinalizeInit
 }
 
 //DoorからDoorへ移動する時コストが加算されるが、斜め移動の場合それを無視
-[HarmonyPatch(typeof(PathGrid), "CalculatedCostAt")]
+[HarmonyPatch(typeof(PathGrid), nameof(PathGrid.CalculatedCostAt))]
 public static class Patch_PathGrid_CalculatedCostAt
 {
 	public static void Postfix(IntVec3 c, IntVec3 prevCell, Map ___map, ref int __result)
@@ -152,37 +152,6 @@ public static class Patch_Designator_Dropdown_SetupFloatMenu
 					return;
 				}
 			}
-		}
-	}
-}
-
-[HarmonyPatch("NoCrowdedContextMenu.Utilities.MenuOptionUtility", "OnBuildingPickerCreated")]
-public static class Patch_MenuOptionUtility_OnBuildingPickerCreated
-{
-	private static bool Prepare() => ModCompat.ReplaceContextMenu.Active;
-
-	public static void Prefix(List<Designator> buildings)
-	{
-		if (buildings.ElementAtOrDefault(0) is not Designator_Build designator_Build ||
-		    buildings.ElementAtOrDefault(1) is not Designator_Build designator_Build2 ||
-		    designator_Build.PlacingDef is not ThingDef { MadeFromStuff: true } thingDef ||
-		    designator_Build2.PlacingDef is not ThingDef { MadeFromStuff: true } thingDef2 ||
-		    !NanameDoors.Mod.nanameDoors.ContainsKey(thingDef) ||
-		    !NanameDoors.Mod.nanameDoors.ContainsValue(thingDef2)) return;
-
-		var count = designator_Build.Map.resourceCounter.AllCountedAmounts.Keys
-			.Count(item => !item.IsStuff || !item.stuffProps.CanMake(thingDef) || (!DebugSettings.godMode &&
-			                                                                       designator_Build.Map.listerThings
-				                                                                       .ThingsOfDef(item).Count <= 0));
-
-		for (var i = 0; i < count - 1; i++)
-		{
-			buildings.Insert(0, designator_Build);
-		}
-
-		for (var i = 0; i < count - 1; i++)
-		{
-			buildings.Add(designator_Build2);
 		}
 	}
 }
