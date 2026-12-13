@@ -124,7 +124,7 @@ public static class Patch_Designator_Dropdown_SetupFloatMenu
 
 	private static bool Prepare()
 	{
-		return !ModCompat.MaterialSubMenu.Active && !ModCompat.NanameWalls.Active;
+		return !ModCompat.MaterialSubMenu.Active && !ModCompat.NanameWalls.groupNanameWalls;
 	}
 
 	public static void Postfix(List<Designator> ___elements, Window __result)
